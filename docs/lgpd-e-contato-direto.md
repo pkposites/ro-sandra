@@ -1,11 +1,18 @@
 # LGPD (rastreamento) e contato direto pelo WhatsApp
 
 ## O que mudou
-1. **GTM (GTM-NZN99WKX) e Clarity (zeppc6o10v) só carregam depois do aceite** no aviso de cookies (`lh_consent = granted`).
-   - Antes do aceite, ou depois de "Recusar", nada deles é baixado, nenhum cookie (`_fbp`, `_gcl_au`, `_clck`) é gravado e nenhum evento sai.
+1. **GTM (GTM-NZN99WKX): só carrega depois do aceite** no aviso de cookies (`lh_consent` ou `sr_consent` = granted).
+   - Antes do aceite, ou depois de "Recusar", o GTM não é baixado, nenhum cookie do Meta/Google (`_fbp`, `_gcl_au`) é gravado e nenhum evento sai.
    - O bloco está no `<head>` de `src/index.template.html` (função `srLiberarRastreio`). O aceite libera na hora, sem recarregar a página.
    - Consent Mode do Google: `ad_storage`, `analytics_storage`, `ad_user_data` e `ad_personalization` começam `denied` e viram `granted` no aceite. O Cadê o Lead também chama `gtag("consent","update")`.
-   - O Clarity recebe `consentv2` no aceite.
+   - **Clarity (zeppc6o10v): carrega sempre, com a API Consent v2 da Microsoft** (30/11/2026, aprovado pelo Rob).
+     - `consentv2` entra na fila antes do script: `denied/denied` sem aceite (modo sem cookies: sem `_clck`/`_clsk`) e `granted/granted` se a pessoa já tinha aceitado.
+     - No aceite: `granted/granted` e só então o GTM é carregado. Na recusa: `denied/denied` uma vez (a Microsoft apaga cookies existentes), e o GTM não carrega.
+     - O formulário (`usarFormulario: true`) usa `aplicarConsent`, que chama `srLiberarRastreio` / `srRecusarRastreio`.
+     - Limites do modo sem cookies, verificados em teste:
+       (a) o próprio script do Clarity grava, na resposta HTTP, o cookie de terceiro `CLID` (domínio `clarity.ms`, 1 ano), antes de qualquer `consentv2`. O site não controla isso;
+       (b) depois do aceite, o `_clck` só aparece na recarga ou na página seguinte, não na hora.
+     - No painel do Clarity (projeto zeppc6o10v), conferir se o Consent Mode vale para todo o tráfego e não só EEA/UK/CH. Não alterado.
    - O `<noscript>` do GTM foi removido: sem JavaScript não há aviso nem consentimento.
 2. **Eventos para o GTM e a API de Conversões só saem com consentimento** (`pushDL` e `consentido()` em `script.js`). Sem aceite nada entra no `dataLayer`, para que um evento antigo não seja entregue ao GTM se a pessoa aceitar depois.
 3. **Contato direto**: o botão abre o WhatsApp com uma mensagem pronta sobre o assunto. O formulário está oculto (`CONFIG.usarFormulario = false` em `script.js`). O HTML e o código dele continuam no projeto; para voltar basta `usarFormulario: true`.

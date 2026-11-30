@@ -118,7 +118,8 @@ const TEMA = document.body.dataset.tema || temaAtual();
 
 /* ---------- Consentimento (LGPD) ---------- */
 // O aviso de cookies é o do Cadê o Lead (data-consent="banner"); a escolha dele fica em lh_consent.
-// O GTM e o Clarity só são carregados depois do aceite (bloco no <head>, src/index.template.html, função srLiberarRastreio).
+// GTM: só é carregado depois do aceite (bloco no <head>, src/index.template.html, função srLiberarRastreio).
+// Clarity: carrega sempre, em modo sem cookies; os cookies só valem depois do aceite (API Consent v2: srLiberarRastreio / srRecusarRastreio).
 const consentido = () => { try { return localStorage.getItem("lh_consent") === "granted" || localStorage.getItem("sr_consent") === "granted"; } catch (e) { return false; } };
 // Eventos para o GTM só entram no dataLayer com consentimento: sem aceite o GTM nem existe, e um evento guardado na fila
 // seria entregue a ele se a pessoa aceitar mais tarde.
@@ -128,6 +129,7 @@ function aplicarConsent(v) { // usado só pelo formulário (CONFIG.usarFormulari
   window.lhConsent = v;
   try { window.LeadHub && window.LeadHub.consent && window.LeadHub.consent(v); } catch (e) {}
   if (v && window.srLiberarRastreio) window.srLiberarRastreio();
+  if (!v && window.srRecusarRastreio) window.srRecusarRastreio(); // Clarity: consentv2 "denied" (sem cookies); o GTM segue sem carregar
 }
 
 /* ---------- Rodapé / fotos ---------- */
