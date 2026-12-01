@@ -54,14 +54,14 @@ function splitRules(src) {
 }
 const CRIT = [".shell", ".eyebrow", ".btn", ".ico", ".topbar", ".brand", ".nav", ".hero", ".lead", ".photo", ".topics", ".situ__other", ".linkbtn", ".tico", ".cap__", ".fab", "data-leadhub-consent", ":focus-visible"];
 const BASE = /^(html|body|h1|h2|h3|ul|ol|img|:root|\[hidden\]|\*|a)(?![\w-])/;
-const isCrit = (sel, extra = []) => sel.split(",").some((s) => { s = s.trim(); return BASE.test(s) || CRIT.some((k) => s.includes(k)) || extra.some((k) => s.includes(k)); });
-function critical(src, extra = []) {
+const isCrit = (sel, extra = [], skip = []) => sel.split(",").some((s) => { s = s.trim(); return !skip.some((k) => s.includes(k)) && (BASE.test(s) || CRIT.some((k) => s.includes(k)) || extra.some((k) => s.includes(k))); });
+function critical(src, extra = [], skip = []) {
   let out = "";
   for (const r of splitRules(src.replace(/\/\*[\s\S]*?\*\//g, ""))) {
     if (r.head.startsWith("@media")) {
-      const inner = critical(r.body, extra);
+      const inner = critical(r.body, extra, skip);
       if (inner) out += `${r.head}{${inner}}`;
-    } else if (isCrit(r.head, extra)) out += `${r.head}{${r.body}}`;
+    } else if (isCrit(r.head, extra, skip)) out += `${r.head}{${r.body}}`;
   }
   return out;
 }
@@ -76,7 +76,10 @@ const fontFaces = FONTS.map((f) => `@font-face{font-family:"${f.family}";font-st
 let fallbackCss = "";
 try { fallbackCss = read("tools/fallbacks.css").trim(); } catch (e) {}
 
-const criticalCss = minify(fontFaces + fallbackCss + critical(css));
+// regras do bloco "O que ter em mãos" (".maos", ".hero--maos") só entram no CSS crítico das páginas que usam o bloco
+const criticalCss = minify(fontFaces + fallbackCss + critical(css, [], ["maos"]));
+// páginas com o bloco "O que ter em mãos" (TEMAS[].maos): o bloco fica logo abaixo do topo, então o CSS dele (e do .section) também é crítico (evita CLS)
+const criticalCssMaos = minify(fontFaces + fallbackCss + critical(css, ["maos", ".section", ".sec-head"]));
 const fullCssMin = minify(css);
 write("assets/styles.min.css", fullCssMin + "\n");
 
@@ -85,7 +88,7 @@ const LPS = { usucapiao: { template: "src/usucapiao.template.html", css: "src/us
 for (const lp of Object.values(LPS)) {
   const lpCss = css + "\n" + read(lp.css);
   // na LP a seção "Situações" já aparece na 1ª tela (não há índice nem cards), então o espaçamento dela também é crítico (evita CLS)
-  lp.criticalCss = minify(fontFaces + fallbackCss + critical(lpCss, [".section", ".sec-head", ".lp-situ", ".lp-cta-row"]));
+  lp.criticalCss = minify(fontFaces + fallbackCss + critical(lpCss, [".section", ".sec-head", ".lp-situ", ".lp-cta-row"], ["maos"]));
   lp.fullMin = minify(lpCss);
   write(lp.out, lp.fullMin + "\n");
 }
@@ -98,12 +101,15 @@ const preloads = [
   ...FONTS.map((f) => `<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/${f.file}" crossorigin>`),
 ].join("\n  ");
 const reservaCookies = `<script>try{if(localStorage.getItem("lh_consent")===null)document.documentElement.classList.add("pede-cookies")}catch(e){document.documentElement.classList.add("pede-cookies")}</script>`;
-const styles = [
+const montaStyles = (crit) => [
   reservaCookies,
-  `<style>${criticalCss}</style>`,
+  `<style>${crit}</style>`,
   `<link rel="stylesheet" href="/assets/styles.min.css" media="print" onload="this.media='all';this.onload=null">`,
   `<noscript><link rel="stylesheet" href="/assets/styles.min.css"></noscript>`,
 ].join("\n  ");
+const styles = montaStyles(criticalCss);
+const stylesMaos = montaStyles(criticalCssMaos);
+const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ---------- HTML ---------- */
 let tpl = read("src/index.template.html");
@@ -112,7 +118,7 @@ const rootAbs = (h) => h.replace(/(=")assets\//g, '$1/assets/').replace(/(, )ass
 function montar({ tema }) {
   let h = tpl
     .replace("<!--BUILD:preloads-->", preloads)
-    .replace("<!--BUILD:styles-->", styles)
+    .replace("<!--BUILD:styles-->", tema && TEMAS[tema].maos ? stylesMaos : styles)
     .replace("<!--BUILD:script-->", '<script src="/script.js" defer></script>')
     .replace("<!--BUILD:body-->", tema ? `<body data-tema="${tema}" data-static>` : "<body>");
   h = rootAbs(h);
@@ -127,6 +133,31 @@ function montar({ tema }) {
   sub(/<h1>.*?<\/h1>/, `<h1>${t.h1}</h1>`);
   sub(/<p class="lead">.*?<\/p>/, `<p class="lead">${t.lead}</p>`);
   sub(/(data-wa="hero">\s*<svg[^>]*>.*?<\/svg>) Fale com nossa equipe/s, `$1 ${t.cta}`);
+  if (t.micro) sub('<section class="hero">', '<section class="hero hero--maos">');
+  if (t.micro) sub(/(<div class="hero__cta">[\s\S]*?<\/div>)/, `$1\n      <p class="maos__micro maos__micro--hero">${esc(t.micro)}</p>`);
+  if (t.maos) {
+    const ico = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>';
+    const bloco = `<!-- ============ O QUE TER EM MÃOS (texto aguardando validação das advogadas) ============ -->
+<section class="section maos" id="em-maos">
+  <div class="shell">
+    <header class="sec-head maos__head">
+      <p class="eyebrow">${esc(t.maos.eyebrow)}</p>
+      <h2>${esc(t.maos.titulo)}</h2>
+      <p>${esc(t.maos.lead)}</p>
+    </header>
+    <ul class="maos__list">
+${t.maos.itens.map((i) => `      <li>${esc(i)}</li>`).join("\n")}
+    </ul>
+    <div class="maos__cta">
+      <a class="btn btn--wa btn--lg" href="#" data-wa="em-maos">${ico} ${esc(t.cta)}</a>
+      <p class="maos__micro">${esc(t.micro)}</p>
+    </div>
+  </div>
+</section>
+
+`;
+    sub("<!-- ============ RECONHECE A SITUAÇÃO ============ -->", bloco + "<!-- ============ RECONHECE A SITUAÇÃO ============ -->");
+  }
   return h;
 }
 

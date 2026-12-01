@@ -22,19 +22,40 @@ const CONFIG = {
 const TEMAS = {
   obra: {
     servico: "Atraso na entrega de obra / imóvel na planta",
-    mensagem: "Olá! Vim pelo site e preciso de orientação sobre atraso na entrega de obra / imóvel na planta.",
+    mensagem: "Olá! Vim pela página de atraso de obra. A data de entrega prevista no contrato era __/__/____. Gostaria de saber como funciona o atendimento.",
     eyebrow: "Atraso na entrega da obra",
     h1: "A construtora atrasou a obra? <em>Você tem direitos.</em>",
     lead: "Analisamos o seu contrato e as circunstâncias do atraso, da recusa na entrega das chaves ou dos vícios construtivos, e orientamos sobre as medidas cabíveis, inclusive a busca por indenização.",
-    cta: "Fale com nossa equipe",
+    cta: "Falar sobre o atraso da obra no WhatsApp",
+    // TEXTOS NOVOS (aguardam validação das advogadas): aviso abaixo do botão, bloco "O que ter em mãos" e variante de prévia
+    micro: "Não precisa enviar documentos agora. Se for necessário, o escritório orienta como enviar o contrato.",
+    maos: {
+      eyebrow: "Para o primeiro contato",
+      titulo: "O que ter em mãos",
+      lead: "Ajuda na primeira conversa. Se faltar alguma coisa, você pode chamar mesmo assim.",
+      itens: ["O contrato de compra do imóvel", "O prazo de entrega previsto no contrato", "Os comunicados da construtora sobre a obra e as novas datas"],
+    },
+    // variante de prévia (só localhost e endereços de prévia, com ?cta=contrato): fora do ar até as advogadas validarem a redação e o canal de documentos
+    ctaVariante: "Envie seu contrato para analisarmos",
+    mensagemVariante: "Olá! Vim pela página de atraso de obra e gostaria de enviar meu contrato para análise. Como devo enviar?",
   },
   contratos: {
     servico: "Contrato de compra e venda / distrato",
-    mensagem: "Olá! Vim pelo site e preciso de orientação sobre contrato de compra e venda, distrato ou locação de imóvel.",
+    mensagem: "Olá! Vim pela página de contratos imobiliários. Meu contrato é de ____ (tipo de contrato) e ____ (já foi assinado ou não). A dúvida é sobre a cláusula ____. Gostaria de saber como funciona o atendimento.",
     eyebrow: "Contratos imobiliários",
     h1: "Vai assinar ou precisa desfazer um contrato de imóvel? <em>Fale antes de decidir.</em>",
     lead: "Elaboramos, analisamos e revisamos contratos de compra e venda e de locação, e atuamos em distratos, rescisões e conflitos para prevenir prejuízos e proteger seus direitos.",
-    cta: "Fale com nossa equipe",
+    cta: "Falar sobre meu contrato no WhatsApp",
+    // TEXTOS NOVOS (aguardam validação das advogadas): aviso abaixo do botão, bloco "O que ter em mãos" e variante de prévia
+    micro: "Não precisa enviar documentos agora. Se for necessário, o escritório orienta como enviar o contrato.",
+    maos: {
+      eyebrow: "Para o primeiro contato",
+      titulo: "O que ter em mãos",
+      lead: "Ajuda na primeira conversa. Se faltar alguma coisa, você pode chamar mesmo assim.",
+      itens: ["O tipo de contrato (compra e venda, locação, distrato…)", "Se o contrato já foi assinado ou ainda está em negociação", "Qual cláusula gerou a dúvida"],
+    },
+    ctaVariante: "Envie seu contrato para analisarmos",
+    mensagemVariante: "Olá! Vim pela página de contratos imobiliários e gostaria de enviar meu contrato para análise. Como devo enviar?",
   },
   inventario: {
     servico: "Inventário e partilha de imóveis",
@@ -101,6 +122,13 @@ function temaAtual() {
   return TEMAS[h] ? h : "";
 }
 const TEMA = document.body.dataset.tema || temaAtual();
+
+/* Variante de prévia: só em localhost e nos endereços de prévia da Netlify, com ?cta=contrato. Troca o texto do botão e a mensagem.
+   Em produção nunca vale (o endereço não passa no teste), até as advogadas validarem a redação e o canal para receber documentos. */
+const EM_PREVIA = /^(localhost|127\.0\.0\.1)$|(^|[.-])adv-roesandra-preview\.netlify\.app$/.test(location.hostname);
+const VARIANTE = !!(EM_PREVIA && TEMAS[TEMA]?.ctaVariante && new URLSearchParams(location.search).get("cta") === "contrato");
+const mensagemPara = (a) => (VARIANTE && a === TEMA && TEMAS[a]?.mensagemVariante) || TEMAS[a]?.mensagem || MENSAGEM_GERAL;
+if (VARIANTE) $$("[data-wa=hero], [data-wa=em-maos]").forEach((el) => { if (el.lastChild) el.lastChild.textContent = " " + TEMAS[TEMA].ctaVariante; });
 (function aplicarTema() {
   // as páginas de tema (/usucapiao etc.) já vêm com o texto no HTML (tools/build.js): não reescrever, evita deslocamento de layout
   if (!TEMA || document.body.hasAttribute("data-static")) return;
@@ -207,8 +235,7 @@ modal.addEventListener("click", (e) => { if (e.target === modal) fechar(); });
 function contatoDireto(local, area) {
   const a = area || TEMA || "";
   const servico = TEMAS[a]?.servico || "Geral";
-  const texto = TEMAS[a]?.mensagem || MENSAGEM_GERAL;
-  const url = waUrl(texto);
+  const url = waUrl(mensagemPara(a));
   let destino = url;
   try {
     if (window.LeadHub) {
@@ -232,7 +259,7 @@ function contatoDireto(local, area) {
 
 const contato = (el) => (CONFIG.usarFormulario ? abrirForm(el.dataset.wa, el.dataset.area) : contatoDireto(el.dataset.wa, el.dataset.area));
 $$("[data-wa]").forEach((el) => {
-  if (el.tagName === "A") el.setAttribute("href", CONFIG.usarFormulario ? "#contato-whatsapp" : waUrl(TEMAS[el.dataset.area || TEMA]?.mensagem || MENSAGEM_GERAL));
+  if (el.tagName === "A") el.setAttribute("href", CONFIG.usarFormulario ? "#contato-whatsapp" : waUrl(mensagemPara(el.dataset.area || TEMA)));
   if (el.tagName === "A" && !CONFIG.usarFormulario) { el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); }
   el.addEventListener("click", (e) => { e.preventDefault(); contato(el); });
   // elementos que não são link/botão (ex.: a foto do topo) também respondem ao teclado

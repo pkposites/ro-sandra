@@ -42,3 +42,7 @@ Textos pendentes de aprovação das advogadas: `docs/usucapiao-textos-para-aprov
 O GTM e o Clarity só carregam depois do aceite no aviso de cookies, e o botão de WhatsApp abre a conversa direto, com mensagem pronta
 (`CONFIG.usarFormulario = false` em `script.js`; o formulário fica oculto, não apagado). A conversão (`generate_lead` + API de Conversões, mesmo `event_id`)
 continua. Detalhes, mensagens e pendências em `docs/lgpd-e-contato-direto.md`.
+
+## Atraso de Obra e Contratos: CTA do assunto e "O que ter em mãos"
+Só `/atraso-de-obra` e `/contratos`: CTA com o assunto, aviso sob o botão, bloco "O que ter em mãos" e mensagem do WhatsApp por página
+(`TEMAS.obra` / `TEMAS.contratos` em `script.js`; HTML gerado por `tools/build.js`). Textos novos aguardam as advogadas. Detalhes em `docs/lp-whatsapp-contexto.md`.
