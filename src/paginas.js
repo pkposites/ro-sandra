@@ -225,8 +225,8 @@ module.exports = function criar(A, { PREVIA }) {
     metaDesc: "Comprou o imóvel e a escritura não saiu? As advogadas analisam a sua situação e orientam se a adjudicação compulsória é um caminho possível.",
     hero: {
       eyebrow: A("Adjudicação compulsória"),
-      h1: A("Comprou o imóvel e a escritura não saiu? <em>Vamos analisar se a adjudicação compulsória é um caminho.</em>"),
-      lead: A("A adjudicação compulsória é um dos caminhos para regularizar o imóvel, judicial ou extrajudicial, quando for cabível. As advogadas analisam a sua situação e orientam sobre o procedimento adequado."),
+      h1: A("Comprou o imóvel e a escritura não saiu? <em>Veja a adjudicação compulsória.</em>"),
+      lead: A("A adjudicação compulsória é um dos caminhos para regularizar o imóvel, quando for cabível. As advogadas analisam a sua situação e orientam."),
       cta: "Fale com nossa equipe", micro: MICRO_PADRAO,
     },
     situacoes: {
@@ -282,10 +282,43 @@ module.exports = function criar(A, { PREVIA }) {
     eyebrow: A("Erro 404"),
     h1: A("Não encontramos esta página."),
     lead: A("O endereço pode ter mudado ou estar incorreto. Veja os assuntos abaixo ou fale com as advogadas pelo WhatsApp."),
-    cta: "Fale com nossa equipe",
+    cta: "Pedir ajuda no WhatsApp",
     voltar: { href: "/", nome: A("Voltar para a página inicial") },
   };
 
+  /* ---------------- CTAs de atendimento (rascunho [ADV]): ação concreta no WhatsApp + o que vem depois ----------------
+     label = botão principal; topo = botão do cabeçalho; fab = botão fixo (cabe no celular). A mensagem que abre no WhatsApp fica em script.js
+     (TEMAS.<assunto>.mensagemAdv) e não leva [ADV]. Sem promessa de gratuidade, prazo, indenização ou resultado. */
+  const SEM_DADOS = "Não é preciso enviar CPF nem documentos na primeira mensagem.";
+  const aviso = (assunto, extra) => A(`Abre o WhatsApp com uma mensagem sobre ${assunto} já pronta. Você conta o básico e a equipe explica como funciona a análise e orienta o próximo passo. ${extra || SEM_DADOS}`);
+  const curto = (assunto) => A(`Abre o WhatsApp com a mensagem sobre ${assunto} pronta. A equipe explica como funciona a análise e orienta o próximo passo.`);
+  const finalP = (assunto, extra) => A(`Abre o WhatsApp com uma mensagem sobre ${assunto} já pronta. Você conta o básico e a equipe explica como funciona a análise e orienta o próximo passo. ${extra || SEM_DADOS} Cada caso é analisado individualmente; isso não é promessa de resultado.`);
+  const CTAS = {
+    home: { label: A("Conte sua situação imobiliária"), topo: A("Conte seu caso"), fab: A("Conte sua situação"), assunto: "a sua situação imobiliária" },
+    obra: { label: A("Informe a data prevista da entrega"), topo: A("Informe a data"), fab: A("Informe a data da entrega"), assunto: "atraso de obra" },
+    contratos: { label: A("Envie seu contrato para analisarmos"), topo: A("Envie seu contrato"), fab: A("Envie seu contrato"), assunto: "o seu contrato imobiliário",
+      extra: "Antes de anexar qualquer documento, a equipe confirma com você como enviá-lo. Não é preciso enviar CPF nem documentos na primeira mensagem." },
+    gaveta: { label: A("Conte como foi feita a compra"), topo: A("Conte a compra"), fab: A("Conte como comprou"), assunto: "contrato de gaveta" },
+    inventario: { label: A("Conte em que etapa está o inventário"), topo: A("Conte a etapa"), fab: A("Conte a etapa do inventário"), assunto: "inventário" },
+    usucapiao: { label: A("Conte há quanto tempo ocupa o imóvel"), topo: A("Conte o tempo"), fab: A("Conte há quanto ocupa"), assunto: "usucapião" },
+    regularizacao: { label: A("Conte sua situação de regularização"), topo: A("Conte seu caso"), fab: A("Conte sua situação"), assunto: "inventário ou regularização de imóvel" },
+    adjudicacao: { label: A("Conte como comprou o imóvel"), topo: A("Conte a compra"), fab: A("Conte como comprou"), assunto: "adjudicação compulsória" },
+  };
+  for (const k of Object.keys(CTAS)) { const x = CTAS[k]; x.micro = aviso(x.assunto, x.extra); x.curto = curto(x.assunto); x.finalP = finalP(x.assunto, x.extra); }
+  // páginas sem assunto de atendimento: direcional próprio (nada de convidar a enviar contrato)
+  CTAS.privacidade = { label: A("Tirar uma dúvida sobre privacidade"), topo: A("Tirar dúvida"), fab: A("Tirar uma dúvida"),
+    micro: A("Abre o WhatsApp com uma mensagem sobre dúvidas de privacidade já pronta. Você conta a dúvida e a equipe indica o próximo passo. Não envie CPF nem documentos na primeira mensagem.") };
+  CTAS.nf = { label: A("Pedir ajuda no WhatsApp"), topo: A("Pedir ajuda"), fab: A("Pedir ajuda"),
+    micro: A("Abre o WhatsApp com uma mensagem avisando que você não encontrou a página. Conte o que procurava e a equipe indica o caminho.") };
+  for (const lp of LPS) {
+    const x = CTAS[lp.tema];
+    lp.hero.cta = x.label; lp.hero.micro = x.micro;
+    lp.situacoes.cta = x.label; lp.situacoes.micro = x.curto;
+    lp.passos.cta = x.label; lp.passos.micro = x.curto;
+    lp.cta.label = x.label; lp.cta.p = x.finalP;
+    lp.botoes = x;
+  }
+
   const PULAR = A("Pular para o conteúdo");
-  return { ROTAS, ORDEM, TAMBEM, LPS, PRIVACIDADE, NAO_ENCONTRADA, PULAR, previa: PREVIA };
+  return { ROTAS, ORDEM, TAMBEM, LPS, PRIVACIDADE, NAO_ENCONTRADA, PULAR, CTAS, previa: PREVIA };
 };

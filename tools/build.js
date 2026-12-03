@@ -48,6 +48,10 @@ const R = (x) => {
   return span + ref;
 };
 const T = (x) => semTags(typeof x === "string" ? x : x.t);
+// texto de botão: texto puro dentro do botão; a marca [ADV] vira um anel amarelo + selo no próprio botão (não alarga o botão no celular)
+const advBtn = (x) => (ADV_MARCAS && x && x.__adv ? " adv-btn" : "");
+const botao = (wa, label, extra = "btn btn--wa btn--lg", area = "") => `<a class="${extra}${advBtn(label)}" href="#" data-wa="${wa}"${area ? ` data-area="${area}"` : ""}>${ICO} ${esc(T(label))}</a>`;
+const micro = (x, cls = "cta-micro") => `<p class="${cls}">${R(x)}</p>`;
 
 const PAG = require("../src/paginas.js")(A, { PREVIA });
 
@@ -89,7 +93,7 @@ function splitRules(src) {
   }
   return out;
 }
-const CRIT = [".shell", ".eyebrow", ".btn", ".ico", ".topbar", ".brand", ".nav", ".hero", ".lead", ".photo", ".topics", ".situ__other", ".linkbtn", ".tico", ".cap__", ".fab", "data-leadhub-consent", ":focus-visible", ".skip", ".adv"];
+const CRIT = [".cta-micro", ".adv-btn", ".shell", ".eyebrow", ".btn", ".ico", ".topbar", ".brand", ".nav", ".hero", ".lead", ".photo", ".topics", ".situ__other", ".linkbtn", ".tico", ".cap__", ".fab", "data-leadhub-consent", ":focus-visible", ".skip", ".adv"];
 const BASE = /^(html|body|h1|h2|h3|ul|ol|img|:root|\[hidden\]|\*|a)(?![\w-])/;
 const isCrit = (sel, extra = [], skip = []) => sel.split(",").some((s) => { s = s.trim(); return !skip.some((k) => s.includes(k)) && (BASE.test(s) || CRIT.some((k) => s.includes(k)) || extra.some((k) => s.includes(k))); });
 function critical(src, extra = [], skip = []) {
@@ -186,33 +190,53 @@ function montarHome() {
   // frases apontadas (rascunho [ADV]; o texto original fica de referência no comentário)
   sub("oferecendo assessoria jurídica especializada em todas as etapas", `oferecendo ${R(A("orientação jurídica em Direito Imobiliário", "assessoria jurídica especializada"))} em todas as etapas`);
   sub("<h2>Cada dia de espera pode custar caro ao seu patrimônio.</h2>", `<h2>${R(A("Entender a sua situação com clareza ajuda a decidir os próximos passos.", "Cada dia de espera pode custar caro ao seu patrimônio."))}</h2>`);
+  // CTAs de atendimento: ação concreta no WhatsApp + o que vem depois (rascunho [ADV]); fonte: PAG.CTAS
+  const H = PAG.CTAS.home;
+  sub(`<a class="btn btn--sm btn--wa" href="#" data-wa="topo">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg> Fale conosco
+    </a>`, botao("topo", H.topo, "btn btn--sm btn--wa"));
+  sub(`<a class="btn btn--wa btn--lg" href="#" data-wa="hero">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg> Fale com nossa equipe
+        </a>
+      </div>`, `${botao("hero", H.label)}
+      </div>
+      ${micro(H.micro, "cta-micro hero__micro")}`);
+  sub('<button type="button" class="linkbtn" data-wa="indice">Conte seu caso →</button>', `<button type="button" class="linkbtn" data-wa="indice">${R(A("Conte sua situação no WhatsApp →", "Conte seu caso →"))}</button>`);
+  sub('aria-label="Fale com nossa equipe pelo WhatsApp">\n      <picture>', `aria-label="${esc(T(H.label))} (abre o WhatsApp)">\n      <picture>`);
+  sub('<span class="photo__tap" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-wa"/></svg> Fale com nossa equipe</span>', `<span class="photo__tap${advBtn(H.topo)}" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-wa"/></svg> ${esc(T(H.topo))}</span>`);
+  const pilar = (area, b) => sub(`<a class="btn btn--wa" href="#" data-wa="pilar" data-area="${area}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg> Converse sobre o seu caso</a>`, `${botao("pilar", b.label, "btn btn--wa", area)}\n      ${micro(b.micro)}`);
+  pilar("obra", PAG.CTAS.obra); pilar("contratos", PAG.CTAS.contratos); pilar("inventario", PAG.CTAS.regularizacao);
+  sub('<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg> FALE CONOSCO!</a></div>', `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg> ${esc(T(H.label))}</a>${micro(H.curto)}</div>`);
+  sub('<a class="btn btn--wa btn--lg" href="#" data-wa="como-funciona">', `<a class="btn btn--wa btn--lg${advBtn(H.label)}" href="#" data-wa="como-funciona">`);
+  sub('<p>Conte seu caso e receba uma orientação clara sobre os próximos passos.</p>', `<p>${R(A(H.finalP.t, "Conte seu caso e receba uma orientação clara sobre os próximos passos."))}</p>`);
+  sub('<a class="btn btn--wa btn--lg" href="#" data-wa="cta-final"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg> Fale com nossa equipe</a>', botao("cta-final", H.label));
+  sub('<a href="#" data-wa="rodape">WhatsApp</a>', `<a href="#" data-wa="rodape">${R(A("WhatsApp: conte sua situação", "WhatsApp"))}</a>`);
+  h = fabDe(H, h);
   // interligação por assunto
   const links = (...ks) => ks.filter((k) => PREVIA || !PAG.ROTAS[k].previa).map((k) => `<a href="${PAG.ROTAS[k].href}">${R(PAG.ROTAS[k].nome)}</a>`).join("\n          ");
   const bloco = (rotulo, ...ks) => `      <p class="pillar__links"><span>${R(A(rotulo))}</span>\n          ${links(...ks)}</p>\n      `;
-  sub('<a class="btn btn--wa" href="#" data-wa="pilar" data-area="obra">', bloco("Veja a página sobre:", "obra") + '<a class="btn btn--wa" href="#" data-wa="pilar" data-area="obra">');
-  sub('<a class="btn btn--wa" href="#" data-wa="pilar" data-area="contratos">', bloco("Veja a página sobre:", "contratos") + '<a class="btn btn--wa" href="#" data-wa="pilar" data-area="contratos">');
-  sub('<a class="btn btn--wa" href="#" data-wa="pilar" data-area="inventario">', bloco("Veja as páginas sobre:", "inventario", "gaveta", "usucapiao", "adjudicacao") + '<a class="btn btn--wa" href="#" data-wa="pilar" data-area="inventario">');
+  sub(`<a class="btn btn--wa${advBtn(PAG.CTAS.obra.label)}" href="#" data-wa="pilar" data-area="obra">`, bloco("Veja a página sobre:", "obra") + `<a class="btn btn--wa${advBtn(PAG.CTAS.obra.label)}" href="#" data-wa="pilar" data-area="obra">`);
+  sub(`<a class="btn btn--wa${advBtn(PAG.CTAS.contratos.label)}" href="#" data-wa="pilar" data-area="contratos">`, bloco("Veja a página sobre:", "contratos") + `<a class="btn btn--wa${advBtn(PAG.CTAS.contratos.label)}" href="#" data-wa="pilar" data-area="contratos">`);
+  sub(`<a class="btn btn--wa${advBtn(PAG.CTAS.regularizacao.label)}" href="#" data-wa="pilar" data-area="inventario">`, bloco("Veja as páginas sobre:", "inventario", "gaveta", "usucapiao", "adjudicacao") + `<a class="btn btn--wa${advBtn(PAG.CTAS.regularizacao.label)}" href="#" data-wa="pilar" data-area="inventario">`);
   return h;
 }
 
 /* ---------- Estrutura comum das demais páginas ---------- */
-const HEADER = `<header class="topbar" id="topo">
+const HEADER = (b) => `<header class="topbar" id="topo">
   <div class="shell topbar__in">
     <a class="brand" href="/" aria-label="Roberta Moreira e Sandra Quaresma, página inicial">
       <span class="brand__mark">R<i>&amp;</i>S</span>
       <span class="brand__txt">Roberta Moreira <i>e</i> Sandra Quaresma<small>Direito Imobiliário</small></span>
     </a>
-    <a class="btn btn--sm btn--wa" href="#" data-wa="topo">
-      ${ICO} Fale conosco
-    </a>
+    ${botao("topo", b.topo, "btn btn--sm btn--wa")}
   </div>
 </header>`;
-const FOTO = `<figure class="hero__photo photo has-img" data-ratio="5/4">
+const FOTO = (b) => `<figure class="hero__photo photo has-img" data-ratio="5/4">
       <picture>
         <source type="image/webp" srcset="/assets/img/roberta-e-sandra-768.webp 768w, /assets/img/roberta-e-sandra-1536.webp 1536w" sizes="${IMG_SIZES}">
         <img src="/assets/img/roberta-e-sandra.jpg" width="1536" height="1024" alt="Dra. Roberta Moreira e Dra. Sandra Quaresma" fetchpriority="high" decoding="async">
       </picture>
-      <button type="button" class="photo__tap" data-wa="foto" aria-label="Falar com as advogadas pelo WhatsApp">${ICO} Falar com as advogadas</button>
+      <button type="button" class="photo__tap${advBtn(b.topo)}" data-wa="foto" aria-label="${esc(T(b.label))} (abre o WhatsApp)">${ICO} ${esc(T(b.topo))}</button>
       <figcaption><b>Dra. Roberta Moreira</b> e <b>Dra. Sandra Quaresma</b><span class="cap__sub"><br>Advogadas de Direito Imobiliário</span></figcaption>
     </figure>`;
 const SOBRE = `<section class="section about" id="sobre">
@@ -279,14 +303,23 @@ function modalLP() {
   sub("Preencha para as advogadas já saberem quem é você e o que precisa.", "Informe nome, telefone e o assunto. Em seguida, abrimos a conversa no WhatsApp.");
   return modal;
 }
-function footerLP() {
+const fabDe = (b, html) => {
+  const a = '<a class="fab" href="#" data-wa="flutuante" aria-label="Fale com nossa equipe pelo WhatsApp">';
+  const s = "<span>Fale com nossa equipe</span>";
+  if (!html.includes(a) || !html.includes(s)) throw new Error("botão fixo não encontrado");
+  return html.replace(a, `<a class="fab${advBtn(b.fab)}" href="#" data-wa="flutuante" aria-label="${esc(T(b.fab))} (abre o WhatsApp)">`).replace(s, `<span>${esc(T(b.fab))}</span>`);
+};
+function footerLP(b) {
   // endereço do rodapé ainda não definido: o parágrafo fica no HTML (id fAddr) mas oculto e vazio nestas páginas
   const fa = '<p class="muted" id="fAddr">Endereço e modalidade de atendimento a confirmar.</p>';
   if (!COMPARTILHADO.footer.includes(fa)) throw new Error("#fAddr não encontrado no rodapé");
-  return COMPARTILHADO.footer.replace(fa, '<p class="muted" id="fAddr" hidden></p>');
+  const lk = '<a href="#" data-wa="rodape">WhatsApp</a>';
+  if (!COMPARTILHADO.footer.includes(lk)) throw new Error("link de WhatsApp do rodapé não encontrado");
+  const f = T(b.fab); const rot = A(`WhatsApp: ${f.charAt(0).toLowerCase()}${f.slice(1)}`, "WhatsApp");
+  return COMPARTILHADO.footer.replace(fa, '<p class="muted" id="fAddr" hidden></p>').replace(lk, `<a href="#" data-wa="rodape">${R(rot)}</a>`);
 }
 
-function montarPagina({ cabeca, bodyAttr, main }) {
+function montarPagina({ cabeca, bodyAttr, main, botoes }) {
   return `<!doctype html>
 <!--
   Gerada por tools/build.js (dados em src/paginas.js). Não edite o arquivo gerado.
@@ -306,15 +339,15 @@ function montarPagina({ cabeca, bodyAttr, main }) {
 ${COMPARTILHADO["gtm-noscript"]}
 ${PULAR}
 
-${HEADER}
+${HEADER(botoes)}
 
 <main id="conteudo" tabindex="-1">
 ${main}
 </main>
 
-${footerLP()}
+${footerLP(botoes)}
 
-${COMPARTILHADO.fab}
+${fabDe(botoes, COMPARTILHADO.fab)}
 
 ${modalLP()}
 
@@ -341,8 +374,8 @@ function montarLP(lp) {
 ${lp.maos.itens.map((i) => `      <li>${R(i)}</li>`).join("\n")}
     </ul>
     <div class="maos__cta">
-      <a class="btn btn--wa btn--lg" href="#" data-wa="em-maos">${ICO} ${R(h.cta)}</a>
-      <p class="maos__micro">${R(h.micro)}</p>
+      ${botao("em-maos", h.cta)}
+      ${micro(h.micro, "maos__micro")}
     </div>
   </div>
 </section>
@@ -356,14 +389,13 @@ ${lp.maos.itens.map((i) => `      <li>${R(i)}</li>`).join("\n")}
       <h1>${R(h.h1)}</h1>
       <p class="lead">${R(h.lead)}</p>
       <div class="hero__cta">
-        <a class="btn btn--wa btn--lg" href="#" data-wa="hero">
-          ${ICO} ${R(h.cta)}</a>
+        ${botao("hero", h.cta)}
       </div>
       <p class="hero__micro">${R(h.micro)}</p>
     </div>
 
     <!-- foto visível; a figure NÃO é clicável. O controle data-wa="foto" é o botão sobre a foto -->
-    ${FOTO}
+    ${FOTO(lp.botoes)}
   </div>
 </section>
 
@@ -381,7 +413,8 @@ ${s.itens.map((i) => `      <li class="lp-situ__item">
       </li>`).join("\n")}
     </ul>
     <div class="lp-cta-row">
-      <a class="btn btn--wa btn--lg" href="#" data-wa="indice">${ICO} ${R(s.cta)}</a>
+      ${botao("indice", s.cta)}
+      ${micro(s.micro)}
     </div>
   </div>
 </section>
@@ -398,7 +431,8 @@ ${s.itens.map((i) => `      <li class="lp-situ__item">
 ${p.itens.map((i, n) => `      <li><span>${n + 1}</span><h3>${R(i.t)}</h3><p>${R(i.p)}</p></li>`).join("\n")}
     </ol>
     <div class="lp-cta-row">
-      <a class="btn btn--wa btn--lg" href="#" data-wa="como-funciona">${ICO} ${R(p.cta)}</a>
+      ${botao("como-funciona", p.cta)}
+      ${micro(p.micro)}
     </div>
   </div>
 </section>
@@ -425,7 +459,7 @@ ${SOBRE}
   <div class="shell cta__in">
     <h2>${R(c.h2)}</h2>
     <p>${R(c.p)}</p>
-    <a class="btn btn--wa btn--lg" href="#" data-wa="cta-final">${ICO} ${R(c.label)}</a>
+    ${botao("cta-final", c.label)}
   </div>
 </section>
 
@@ -434,7 +468,7 @@ ${tambem(lp.tema)}`;
   return montarPagina({
     cabeca: cabecaLP({ titulo: lp.titulo, desc: lp.metaDesc, ogDesc: lp.ogDesc, urlPath: PAG.ROTAS[lp.tema].href }),
     bodyAttr: ` data-tema="${lp.tema}" data-static`,
-    main,
+    main, botoes: lp.botoes,
   });
 }
 
@@ -457,10 +491,14 @@ ${outros.map(item).join("\n")}${ferr.length ? `\n    <ul class="legal__list">\n$
     <h1>${R(pg.h1)}</h1>
     <p class="legal__aviso">${R(pg.aviso)}</p>
 ${pg.secoes.map(secao).join("\n")}
+    <div class="legal__cta">
+      ${botao("hero", PAG.CTAS.privacidade.label)}
+      ${micro(PAG.CTAS.privacidade.micro)}
+    </div>
   </div>
 </section>
 ${tambem("")}`;
-  return montarPagina({ cabeca: cabecaLP({ titulo: pg.titulo, desc: pg.metaDesc, urlPath: "/privacidade" }), bodyAttr: ` data-static`, main });
+  return montarPagina({ cabeca: cabecaLP({ titulo: pg.titulo, desc: pg.metaDesc, urlPath: "/privacidade" }), bodyAttr: ` data-static data-pagina="privacidade"`, main, botoes: PAG.CTAS.privacidade });
 }
 
 /* ---------- 404 ---------- */
@@ -473,15 +511,16 @@ function montar404() {
     <h1>${R(n.h1)}</h1>
     <p class="lead">${R(n.lead)}</p>
     <div class="hero__cta">
-      <a class="btn btn--wa btn--lg" href="#" data-wa="hero">${ICO} ${esc(n.cta)}</a>
+      ${botao("hero", PAG.CTAS.nf.label)}
     </div>
+    ${micro(PAG.CTAS.nf.micro)}
     <ul class="nf__list">
       <li><a href="${n.voltar.href}">${R(n.voltar.nome)}</a></li>
 ${ks.map((k) => `      <li><a href="${PAG.ROTAS[k].href}">${R(PAG.ROTAS[k].nome)}</a></li>`).join("\n")}
     </ul>
   </div>
 </section>`;
-  return montarPagina({ cabeca: cabecaLP({ titulo: n.titulo, desc: n.metaDesc, urlPath: "/" }), bodyAttr: ` data-static`, main });
+  return montarPagina({ cabeca: cabecaLP({ titulo: n.titulo, desc: n.metaDesc, urlPath: "/" }), bodyAttr: ` data-static data-pagina="404"`, main, botoes: PAG.CTAS.nf });
 }
 
 /* ---------- Escrita ---------- */

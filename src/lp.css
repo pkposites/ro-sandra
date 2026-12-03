@@ -91,3 +91,11 @@ body[data-tema="usucapiao"] .hero .lead{max-width:600px}
 .nf h1{font-size:clamp(32px,5.5vw,52px);margin:8px 0 14px}
 .nf__list{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 24px}
 .nf__list a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;color:var(--navy-800);text-decoration:underline;text-decoration-color:var(--copper-600);text-underline-offset:4px}
+
+/* celular pequeno e baixo (ex.: 360x640 com a barra de cookies aberta): o botão principal do topo fica acima do botão fixo */
+@media (max-width:420px) and (max-height:700px){
+  .lp-hero .lead{margin:10px 0 14px}
+  .lp-hero .eyebrow{margin-bottom:6px}
+  .nf{padding:24px 0 40px}
+  .nf h1{margin:4px 0 10px}
+}

@@ -23,8 +23,8 @@ const TEMAS = {
   obra: {
     servico: "Atraso na entrega de obra / imóvel na planta",
     mensagem: "Olá! Vim pela página de atraso de obra. A data de entrega prevista no contrato era __/__/____. Gostaria de saber como funciona o atendimento.",
-    // [ADV] RASCUNHO (só prévia, sem lacunas): substitui a mensagem acima nos endereços de prévia até as advogadas aprovarem
-    mensagemAdv: "[ADV] Olá! Vim pela página de atraso de obra e gostaria de saber como funciona o atendimento.",
+    // RASCUNHO aguardando as advogadas (só prévia; sem lacunas, sem pedir CPF ou documentos): substitui a mensagem acima nos endereços de prévia
+    mensagemAdv: "Olá! Vim pelo site e a entrega do meu imóvel está atrasada. Posso informar a data prevista no contrato? Gostaria de saber como funciona a análise.",
     eyebrow: "Atraso na entrega da obra",
     h1: "A construtora atrasou a obra? <em>Você tem direitos.</em>",
     lead: "Analisamos o seu contrato e as circunstâncias do atraso, da recusa na entrega das chaves ou dos vícios construtivos, e orientamos sobre as medidas cabíveis, inclusive a busca por indenização.",
@@ -44,8 +44,8 @@ const TEMAS = {
   contratos: {
     servico: "Contrato de compra e venda / distrato",
     mensagem: "Olá! Vim pela página de contratos imobiliários. Meu contrato é de ____ (tipo de contrato) e ____ (já foi assinado ou não). A dúvida é sobre a cláusula ____. Gostaria de saber como funciona o atendimento.",
-    // [ADV] RASCUNHO (só prévia, sem lacunas): substitui a mensagem acima nos endereços de prévia até as advogadas aprovarem
-    mensagemAdv: "[ADV] Olá! Vim pela página de contratos imobiliários e gostaria de saber como funciona o atendimento.",
+    // RASCUNHO aguardando as advogadas (só prévia): não pede CPF nem documentos; o envio do contrato é combinado depois com a equipe
+    mensagemAdv: "Olá! Vim pelo site e gostaria de enviar o meu contrato imobiliário para análise. Como devo fazer o envio com segurança?",
     eyebrow: "Contratos imobiliários",
     h1: "Vai assinar ou precisa desfazer um contrato de imóvel? <em>Fale antes de decidir.</em>",
     lead: "Elaboramos, analisamos e revisamos contratos de compra e venda e de locação, e atuamos em distratos, rescisões e conflitos para prevenir prejuízos e proteger seus direitos.",
@@ -64,6 +64,7 @@ const TEMAS = {
   inventario: {
     servico: "Inventário e partilha de imóveis",
     mensagem: "Olá! Vim pelo site e preciso de orientação sobre inventário e partilha de imóveis.",
+    mensagemAdv: "Olá! Vim pelo site e preciso de orientação sobre inventário ou regularização de imóvel. Posso contar em que etapa está? Gostaria de saber como funciona a análise.",
     eyebrow: "Inventário e regularização",
     h1: "Inventário parado ou imóvel que não está no seu nome? <em>Regularize com segurança.</em>",
     lead: "Inventário parado, contrato de gaveta, usucapião ou documentação irregular. Analisamos o seu caso e indicamos como regularizar a propriedade com segurança.",
@@ -72,6 +73,7 @@ const TEMAS = {
   usucapiao: {
     servico: "Usucapião",
     mensagem: "Olá! Vim pelo site e gostaria de saber se a usucapião cabe no meu caso.",
+    mensagemAdv: "Olá! Vim pelo site e ocupo um imóvel há anos sem escritura. Posso contar há quanto tempo? Gostaria de saber como funciona a análise.",
     eyebrow: "Usucapião",
     h1: "Mora há anos no imóvel sem escritura? <em>Veja a usucapião.</em>",
     lead: "A usucapião reconhece a propriedade de quem exerce a posse do imóvel há anos, quando os requisitos legais são atendidos. Analisamos o seu caso e orientamos sobre o procedimento adequado.",
@@ -80,7 +82,7 @@ const TEMAS = {
   // [ADV] RASCUNHO: página só de prévia (/adjudicacao-compulsoria); o texto da página está em src/paginas.js
   adjudicacao: {
     servico: "Adjudicação compulsória",
-    mensagem: "[ADV] Olá! Vim pelo site e gostaria de saber se a adjudicação compulsória se aplica ao meu caso.",
+    mensagem: "Olá! Vim pelo site e comprei um imóvel, mas a escritura não saiu. Posso contar como foi a compra? Gostaria de saber como funciona a análise.",
     eyebrow: "Adjudicação compulsória",
     h1: "Pagou o imóvel e não consegue a escritura? Veja a adjudicação compulsória.",
     lead: "[ADV] Rascunho aguardando validação das advogadas.",
@@ -89,6 +91,7 @@ const TEMAS = {
   gaveta: {
     servico: "Regularização de imóvel",
     mensagem: "Olá! Vim pelo site e preciso de orientação para regularizar um imóvel comprado por contrato de gaveta.",
+    mensagemAdv: "Olá! Vim pelo site e comprei um imóvel por contrato de gaveta. Posso contar como foi feita a compra? Gostaria de saber como funciona a análise.",
     eyebrow: "Contrato de gaveta",
     h1: "Comprou o imóvel por contrato de gaveta? <em>Regularize no seu nome.</em>",
     lead: "“Quem não registra não é dono.” A falta de registro dificulta vender, financiar e transferir o imóvel. Analisamos o seu caso e indicamos o caminho para regularizar a propriedade.",
@@ -140,7 +143,14 @@ const TEMA = document.body.dataset.tema || temaAtual();
    Em produção nunca vale (o endereço não passa no teste), até as advogadas validarem a redação e o canal para receber documentos. */
 const EM_PREVIA = /^(localhost|127\.0\.0\.1)$|(^|[.-])adv-roesandra-preview\.netlify\.app$/.test(location.hostname);
 const VARIANTE = !!(EM_PREVIA && TEMAS[TEMA]?.ctaVariante && new URLSearchParams(location.search).get("cta") === "contrato");
-const mensagemPara = (a) => (VARIANTE && a === TEMA && TEMAS[a]?.mensagemVariante) || (EM_PREVIA && TEMAS[a]?.mensagemAdv) || TEMAS[a]?.mensagem || MENSAGEM_GERAL;
+// RASCUNHOS (aguardam as advogadas) para páginas sem assunto e para a home; valem só em endereço de prévia, sem [ADV] no texto enviado
+const MENSAGEM_GERAL_ADV = "Olá! Vim pelo site e gostaria de contar a minha situação imobiliária. Como funciona a análise do caso?";
+const MENSAGEM_PAGINA_ADV = {
+  privacidade: "Olá! Vim pelo site e tenho uma dúvida sobre privacidade e dados pessoais. Como devo proceder?",
+  "404": "Olá! Vim pelo site, mas não encontrei a página que procurava. Podem me indicar o caminho?",
+};
+const mensagemPara = (a) => (VARIANTE && a === TEMA && TEMAS[a]?.mensagemVariante) || (EM_PREVIA && TEMAS[a]?.mensagemAdv) || TEMAS[a]?.mensagem
+  || (EM_PREVIA && (MENSAGEM_PAGINA_ADV[document.body.dataset.pagina] || MENSAGEM_GERAL_ADV)) || MENSAGEM_GERAL;
 if (VARIANTE) $$("[data-wa=hero], [data-wa=em-maos]").forEach((el) => { if (el.lastChild) el.lastChild.textContent = " " + TEMAS[TEMA].ctaVariante; });
 (function aplicarTema() {
   // as páginas de tema (/usucapiao etc.) já vêm com o texto no HTML (tools/build.js): não reescrever, evita deslocamento de layout

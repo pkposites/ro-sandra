@@ -18,3 +18,12 @@ cache imutável só para arquivos com hash no nome; sem CSP.
 
 ## Intocado
 GTM-NZN99WKX/v5, Consent Mode, Clarity Consent v2, srLiberarRastreio/srRecusarRastreio, pushDL e eventos, Cadê o Lead (script e banner), número do WhatsApp, Instagram, noindex, domínio, Google Ads.
+
+## CTAs de atendimento (ajuste prioritário do Robson, só prévia)
+Cada CTA diz a ação concreta no WhatsApp e há um texto junto dele: abre o WhatsApp com a mensagem do tema pronta, a pessoa conta o básico e a equipe explica como funciona a análise e orienta o próximo passo.
+Sem promessa de gratuidade, prazo, indenização ou resultado; sem pedir CPF/documentos na primeira mensagem. Em Contratos, o aviso diz que a equipe confirma como enviar antes de anexar qualquer documento.
+Rótulos (principal / cabeçalho e foto / botão fixo): Home "Conte sua situação imobiliária" / "Conte seu caso" / "Conte sua situação"; Atraso de obra "Informe a data prevista da entrega"; Contratos "Envie seu contrato para analisarmos";
+Contrato de gaveta "Conte como foi feita a compra"; Inventário "Conte em que etapa está o inventário"; Usucapião "Conte há quanto tempo ocupa o imóvel"; Adjudicação "Conte como comprou o imóvel";
+card de regularização da home "Conte sua situação de regularização"; Privacidade "Tirar uma dúvida sobre privacidade"; 404 "Pedir ajuda no WhatsApp". Fonte: `CTAS` em `src/paginas.js`.
+Botões novos aparecem com anel amarelo e selo ADV na prévia; textos explicativos, com a marca [ADV]. As **mensagens pré-preenchidas** (`mensagemAdv` e `MENSAGEM_*_ADV` em `script.js`) valem só em endereço de prévia, não levam [ADV] e também aguardam o aval das advogadas; produção segue com as mensagens atuais.
+Destino, parâmetros do Cadê o Lead, eventos (whatsapp_open_form, generate_lead, whatsapp_click) e consentimento não mudaram.

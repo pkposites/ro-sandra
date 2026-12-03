@@ -474,3 +474,17 @@ html.pede-cookies{--cookie-h:66px}
 .photo__tap{font-size:14px}
 @media (max-width:620px){.photo__tap{font-size:0}}
 .brand__txt small{font-size:14px}
+
+/* ---- Texto explicativo junto aos CTAs de atendimento (o que o botão abre e o que vem depois) ---- */
+.cta-micro{margin:12px 0 0;max-width:560px;font-size:14px;line-height:1.5;color:var(--slate)}
+.pillar .cta-micro,.cta .cta-micro,.section--dark .cta-micro{color:#d7dde7}
+.center .cta-micro,.lp-cta-row .cta-micro,.cta__in .cta-micro{margin-left:auto;margin-right:auto;text-align:center}
+.pillar .cta-micro{margin-bottom:0}
+@media (max-width:620px){.cta-micro{font-size:14px}}
+/* Botão com texto novo para as advogadas aprovarem (só em prévia): anel amarelo + selo ADV, sem alargar o botão */
+.adv-btn{box-shadow:0 0 0 3px #ffd400!important}
+.adv-btn:not(.photo__tap):not(.fab){position:relative}
+.adv-btn::after{content:"ADV";position:absolute;top:-11px;right:10px;padding:0 6px;border-radius:4px;background:#3d2f00;color:#fff3b0;font:700 11px/1.5 var(--sans);letter-spacing:.04em;pointer-events:none}
+.photo__tap.adv-btn::after{top:-8px;right:auto;left:10px}
+.legal__cta{margin-top:36px}
+@media (max-width:960px){.hero .cta-micro{order:4;margin-top:10px}}
