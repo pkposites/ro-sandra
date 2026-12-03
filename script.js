@@ -22,13 +22,13 @@ const CONFIG = {
 const TEMAS = {
   obra: {
     servico: "Atraso na entrega de obra / imóvel na planta",
-    mensagem: "Olá! Vim pela página de atraso de obra. A data de entrega prevista no contrato era __/__/____. Gostaria de saber como funciona o atendimento.",
+    mensagem: "Olá! Vim pelo site e a entrega do meu imóvel está atrasada. Posso informar a data prevista no contrato? Gostaria de saber como funciona a análise.",
     eyebrow: "Atraso na entrega da obra",
     h1: "A construtora atrasou a obra? <em>Você tem direitos.</em>",
     lead: "Analisamos o seu contrato e as circunstâncias do atraso, da recusa na entrega das chaves ou dos vícios construtivos, e orientamos sobre as medidas cabíveis, inclusive a busca por indenização.",
-    cta: "Falar sobre o atraso da obra no WhatsApp",
-    // TEXTOS NOVOS (aguardam validação das advogadas): aviso abaixo do botão, bloco "O que ter em mãos" e variante de prévia
-    micro: "Não precisa enviar documentos agora. Se for necessário, o escritório orienta como enviar o contrato.",
+    cta: "Informe a data prevista da entrega",
+    // aviso abaixo do botão (fonte: src/ctas.js), bloco "O que ter em mãos" e variante de prévia
+    micro: "Abre o WhatsApp com uma mensagem sobre atraso de obra já pronta. Você conta o básico e a equipe explica como funciona a análise e orienta o próximo passo. Não é preciso enviar CPF nem documentos na primeira mensagem.",
     maos: {
       eyebrow: "Para o primeiro contato",
       titulo: "O que ter em mãos",
@@ -41,13 +41,13 @@ const TEMAS = {
   },
   contratos: {
     servico: "Contrato de compra e venda / distrato",
-    mensagem: "Olá! Vim pela página de contratos imobiliários. Meu contrato é de ____ (tipo de contrato) e ____ (já foi assinado ou não). A dúvida é sobre a cláusula ____. Gostaria de saber como funciona o atendimento.",
+    mensagem: "Olá! Vim pelo site e gostaria de enviar o meu contrato imobiliário para análise. Como devo fazer o envio com segurança?",
     eyebrow: "Contratos imobiliários",
     h1: "Vai assinar ou precisa desfazer um contrato de imóvel? <em>Fale antes de decidir.</em>",
     lead: "Elaboramos, analisamos e revisamos contratos de compra e venda e de locação, e atuamos em distratos, rescisões e conflitos para prevenir prejuízos e proteger seus direitos.",
-    cta: "Falar sobre meu contrato no WhatsApp",
-    // TEXTOS NOVOS (aguardam validação das advogadas): aviso abaixo do botão, bloco "O que ter em mãos" e variante de prévia
-    micro: "Não precisa enviar documentos agora. Se for necessário, o escritório orienta como enviar o contrato.",
+    cta: "Envie seu contrato para analisarmos",
+    // aviso abaixo do botão (fonte: src/ctas.js), bloco "O que ter em mãos" e variante de prévia
+    micro: "Abre o WhatsApp com uma mensagem sobre o seu contrato imobiliário já pronta. Você conta o básico e a equipe explica como funciona a análise e orienta o próximo passo. Antes de anexar qualquer documento, a equipe confirma com você como enviá-lo. Não é preciso enviar CPF nem documentos na primeira mensagem.",
     maos: {
       eyebrow: "Para o primeiro contato",
       titulo: "O que ter em mãos",
@@ -59,34 +59,34 @@ const TEMAS = {
   },
   inventario: {
     servico: "Inventário e partilha de imóveis",
-    mensagem: "Olá! Vim pelo site e preciso de orientação sobre inventário e partilha de imóveis.",
+    mensagem: "Olá! Vim pelo site e preciso de orientação sobre inventário ou regularização de imóvel. Posso contar em que etapa está? Gostaria de saber como funciona a análise.",
     eyebrow: "Inventário e regularização",
     h1: "Inventário parado ou imóvel que não está no seu nome? <em>Regularize com segurança.</em>",
     lead: "Inventário parado, contrato de gaveta, usucapião ou documentação irregular. Analisamos o seu caso e indicamos como regularizar a propriedade com segurança.",
-    cta: "Fale com nossa equipe",
+    cta: "Conte em que etapa está o inventário",
   },
   usucapiao: {
     servico: "Usucapião",
-    mensagem: "Olá! Vim pelo site e gostaria de saber se a usucapião cabe no meu caso.",
+    mensagem: "Olá! Vim pelo site e ocupo um imóvel há anos sem escritura. Posso contar há quanto tempo? Gostaria de saber como funciona a análise.",
     eyebrow: "Usucapião",
     h1: "Mora há anos no imóvel sem escritura? <em>Veja a usucapião.</em>",
     lead: "A usucapião reconhece a propriedade de quem exerce a posse do imóvel há anos, quando os requisitos legais são atendidos. Analisamos o seu caso e orientamos sobre o procedimento adequado.",
-    cta: "Fale com nossa equipe",
+    cta: "Conte há quanto tempo ocupa o imóvel",
   },
   gaveta: {
     servico: "Regularização de imóvel",
-    mensagem: "Olá! Vim pelo site e preciso de orientação para regularizar um imóvel comprado por contrato de gaveta.",
+    mensagem: "Olá! Vim pelo site e comprei um imóvel por contrato de gaveta. Posso contar como foi feita a compra? Gostaria de saber como funciona a análise.",
     eyebrow: "Contrato de gaveta",
     h1: "Comprou o imóvel por contrato de gaveta? <em>Regularize no seu nome.</em>",
     lead: "“Quem não registra não é dono.” A falta de registro dificulta vender, financiar e transferir o imóvel. Analisamos o seu caso e indicamos o caminho para regularizar a propriedade.",
-    cta: "Fale com nossa equipe",
+    cta: "Conte como foi feita a compra",
   },
 };
 /* ========================================================================== */
 
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-const MENSAGEM_GERAL = "Olá! Vim pelo site e gostaria de falar com as advogadas sobre um assunto do meu imóvel.";
+const MENSAGEM_GERAL = "Olá! Vim pelo site e gostaria de contar a minha situação imobiliária. Como funciona a análise do caso?";
 const waUrl = (t) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
 window.dataLayer = window.dataLayer || [];
 

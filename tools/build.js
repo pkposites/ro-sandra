@@ -33,6 +33,7 @@ const js = read("script.js");
 const m = js.match(/const TEMAS = (\{[\s\S]*?\n\});/);
 if (!m) throw new Error("TEMAS não encontrado em script.js");
 const TEMAS = new Function("return " + m[1])();
+const CTAS = require("../src/ctas.js"); // rótulos e avisos dos CTAs de atendimento
 
 /* ---------- CSS ---------- */
 const css = read("styles.css");
@@ -52,7 +53,7 @@ function splitRules(src) {
   }
   return out;
 }
-const CRIT = [".shell", ".eyebrow", ".btn", ".ico", ".topbar", ".brand", ".nav", ".hero", ".lead", ".photo", ".topics", ".situ__other", ".linkbtn", ".tico", ".cap__", ".fab", "data-leadhub-consent", ":focus-visible"];
+const CRIT = [".cta-micro", ".shell", ".eyebrow", ".btn", ".ico", ".topbar", ".brand", ".nav", ".hero", ".lead", ".photo", ".topics", ".situ__other", ".linkbtn", ".tico", ".cap__", ".fab", "data-leadhub-consent", ":focus-visible"];
 const BASE = /^(html|body|h1|h2|h3|ul|ol|img|:root|\[hidden\]|\*|a)(?![\w-])/;
 const isCrit = (sel, extra = [], skip = []) => sel.split(",").some((s) => { s = s.trim(); return !skip.some((k) => s.includes(k)) && (BASE.test(s) || CRIT.some((k) => s.includes(k)) || extra.some((k) => s.includes(k))); });
 function critical(src, extra = [], skip = []) {
@@ -111,6 +112,35 @@ const styles = montaStyles(criticalCss);
 const stylesMaos = montaStyles(criticalCssMaos);
 const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/* ---------- CTAs de atendimento: ação concreta no WhatsApp + o que vem depois ---------- */
+const ICO_WA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>';
+const microP = (txt, cls = "cta-micro") => `<p class="${cls}">${esc(txt)}</p>`;
+// rodapé e botão fixo (iguais na home e nas LPs): só o rótulo muda
+function ctasRodapeFab(h, c) {
+  const sub = (a, b) => { if (!h.includes(a)) throw new Error("trecho não encontrado (rodapé/fixo): " + a.slice(0, 60)); h = h.replace(a, b); };
+  const f = c.fab;
+  sub('<a href="#" data-wa="rodape">WhatsApp</a>', `<a href="#" data-wa="rodape">WhatsApp: ${esc(f.charAt(0).toLowerCase() + f.slice(1))}</a>`);
+  sub('aria-label="Fale com nossa equipe pelo WhatsApp">\n  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>Fale com nossa equipe</span>', `aria-label="${esc(f)} (abre o WhatsApp)">\n  ${ICO_WA}<span>${esc(f)}</span>`);
+  return h;
+}
+// páginas feitas a partir do modelo da home (home e páginas de tema)
+function ctasHome(h, tema) {
+  const c = CTAS[tema || "home"], t = tema ? TEMAS[tema] : null;
+  const sub = (a, b) => { const ok = a instanceof RegExp ? a.test(h) : h.includes(a); if (!ok) throw new Error("trecho não encontrado (CTAs): " + String(a).slice(0, 70)); h = h.replace(a, b); };
+  sub("</svg> Fale conosco", `</svg> ${esc(c.topo)}`);
+  if (!tema) sub(/(data-wa="hero">\s*<svg[^>]*>.*?<\/svg>) Fale com nossa equipe/s, `$1 ${esc(c.label)}`);
+  // aviso sob o botão do topo (obra e contratos já têm o próprio, em TEMAS.micro)
+  if (!(t && t.micro)) sub(/(<div class="hero__cta">[\s\S]*?<\/div>)/, `$1\n      ${microP(c.micro, "cta-micro hero__micro")}`);
+  sub('aria-label="Fale com nossa equipe pelo WhatsApp">\n      <picture>', `aria-label="${esc(c.label)} (abre o WhatsApp)">\n      <picture>`);
+  sub('</svg> Fale com nossa equipe</span>\n      <figcaption>', `</svg> ${esc(c.topo)}</span>\n      <figcaption>`);
+  const pilar = (area, x) => sub(`data-wa="pilar" data-area="${area}">${ICO_WA} Converse sobre o seu caso</a>`, `data-wa="pilar" data-area="${area}">${ICO_WA} ${esc(x.label)}</a>\n      ${microP(x.micro)}`);
+  pilar("obra", CTAS.obra); pilar("contratos", CTAS.contratos); pilar("inventario", CTAS.regularizacao);
+  sub(`${ICO_WA} FALE CONOSCO!</a></div>`, `${ICO_WA} ${esc(c.label)}</a>${microP(c.curto)}</div>`);
+  sub("<p>Conte seu caso e receba uma orientação clara sobre os próximos passos.</p>", `<p>${esc(c.finalP)}</p>`);
+  sub(`data-wa="cta-final">${ICO_WA} Fale com nossa equipe</a>`, `data-wa="cta-final">${ICO_WA} ${esc(c.label)}</a>`);
+  return ctasRodapeFab(h, c);
+}
+
 /* ---------- HTML ---------- */
 let tpl = read("src/index.template.html");
 const rootAbs = (h) => h.replace(/(=")assets\//g, '$1/assets/').replace(/(, )assets\//g, "$1/assets/");
@@ -122,6 +152,7 @@ function montar({ tema }) {
     .replace("<!--BUILD:script-->", '<script src="/script.js" defer></script>')
     .replace("<!--BUILD:body-->", tema ? `<body data-tema="${tema}" data-static>` : "<body>");
   h = rootAbs(h);
+  h = ctasHome(h, tema);
   if (!tema) return h;
   const t = TEMAS[tema];
   const sub = (a, b) => { const achou = a instanceof RegExp ? a.test(h) : h.includes(a); if (!achou) throw new Error("trecho não encontrado: " + String(a).slice(0, 60)); h = h.replace(a, b); };
@@ -193,6 +224,17 @@ function montarLP(tema) {
     if (!h.includes(marca)) throw new Error("marcador ausente no modelo da LP: " + marca);
     h = h.split(marca).join(v);
   }
+  const cu = CTAS.usucapiao;
+  const sl = (a, b) => { if (!h.includes(a)) throw new Error("trecho não encontrado na LP: " + a.slice(0, 60)); h = h.replace(a, b); };
+  sl("</svg> Fale conosco", `</svg> ${esc(cu.topo)}`);
+  sl("</svg> Quero saber se o meu caso se encaixa</a>", `</svg> ${esc(cu.label)}</a>`);
+  sl('<p class="hero__micro">Atendimento direto das advogadas, pelo WhatsApp.</p>', `<p class="hero__micro">${esc(cu.micro)}</p>`);
+  sl('aria-label="Falar com as advogadas pelo WhatsApp"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg> Falar com as advogadas</button>', `aria-label="${esc(cu.label)} (abre o WhatsApp)">${ICO_WA} ${esc(cu.topo)}</button>`);
+  sl(`data-wa="indice">${ICO_WA} Falar com as advogadas no WhatsApp</a>`, `data-wa="indice">${ICO_WA} ${esc(cu.label)}</a>\n      ${microP(cu.curto)}`);
+  sl(`data-wa="como-funciona">${ICO_WA} Quero essa orientação</a>`, `data-wa="como-funciona">${ICO_WA} ${esc(cu.label)}</a>\n      ${microP(cu.curto)}`);
+  sl("<p>Fale com as advogadas e receba uma orientação clara sobre os próximos passos. Cada caso é analisado individualmente; isso não é promessa de resultado.</p>", `<p>${esc(cu.finalP)}</p>`);
+  sl(`data-wa="cta-final">${ICO_WA} Quero uma orientação sobre o meu caso</a>`, `data-wa="cta-final">${ICO_WA} ${esc(cu.label)}</a>`);
+  h = ctasRodapeFab(h, cu);
   return rootAbs(h);
 }
 
