@@ -1,10 +1,10 @@
 :root{
   --serif:"Cormorant Garamond","CG Georgia","CG Noto","CG Times",Georgia,serif;--sans:Manrope,"MR Arial","MR Roboto",Arial,sans-serif;
   --navy-950:#0b1220;--navy-900:#161d30;--navy-800:#213047;--navy-700:#324862;
-  --copper-700:#9f6548;--copper-600:#b97855;--copper-500:#ca906d;--copper-300:#e3b491;--champagne:#f1d2b4;
+  --copper-700:#8f5a3e;--copper-600:#b97855;--copper-500:#ca906d;--copper-300:#e3b491;--champagne:#f1d2b4;
   --ivory:#f6f1ea;--paper:#fffdf9;--graphite:#252d38;--slate:#526176;
   --line:rgba(22,29,48,.13);--line-d:rgba(255,255,255,.14);
-  --wa:#1faa59;--wa-d:#168a47;
+  --wa:#15803d;--wa-d:#116a33;
   --shell:min(1180px,calc(100vw - 40px));
   --r:18px;--shadow:0 22px 55px rgba(20,28,44,.12);
 }
@@ -21,7 +21,7 @@ h2{font-size:clamp(32px,4vw,46px);line-height:1.1}
 h3{font-size:clamp(22px,2.2vw,27px);line-height:1.18}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
-:focus-visible{outline:3px solid var(--copper-300);outline-offset:3px}
+:focus-visible{outline:3px solid var(--navy-800);outline-offset:3px}
 .shell{width:var(--shell);margin-inline:auto}
 .section{padding-block:clamp(64px,9vw,112px)}
 .section--soft{background:var(--ivory)}
@@ -39,7 +39,7 @@ img{max-width:100%;display:block}
 /* Botões */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 26px;border-radius:999px;border:1.5px solid transparent;font:700 15.5px/1.2 var(--sans);cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;text-align:center}
 .btn:hover{transform:translateY(-2px)}
-.btn--wa{background:var(--wa);color:#fff;box-shadow:0 10px 26px rgba(31,170,89,.3)}
+.btn--wa{background:var(--wa);color:#fff;box-shadow:0 10px 26px rgba(21,128,61,.3)}
 .btn--wa:hover{background:var(--wa-d)}
 .btn--copper{background:var(--copper-600);color:#fff}
 .btn--copper:hover{background:var(--copper-700)}
@@ -58,7 +58,7 @@ img{max-width:100%;display:block}
 .brand__mark{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;border-radius:50%;background:var(--navy-950);color:var(--champagne);font:600 15px/1 var(--serif);letter-spacing:0}
 .brand__mark i{font-style:normal;color:var(--copper-500);margin:0 1px;font-size:14px}
 .brand__txt{font:600 20px/1.1 var(--serif);color:var(--navy-900)}
-.brand__txt i{font-style:normal;color:var(--copper-600)}
+.brand__txt i{font-style:normal;color:var(--copper-700)}
 .brand__txt small{display:block;font:600 10.5px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--slate);margin-top:3px}
 .nav{display:flex;gap:28px;font-weight:600;font-size:14.5px;color:var(--navy-800)}
 .nav a:hover{color:var(--copper-700)}
@@ -89,7 +89,7 @@ img{max-width:100%;display:block}
 .situ__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .situ__card{display:flex;flex-direction:column;gap:10px;padding:30px 28px;background:#fff;border:1px solid var(--line);border-radius:var(--r);transition:transform .2s,box-shadow .2s,border-color .2s}
 .situ__card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--copper-500)}
-.situ__n{font:600 16px var(--serif);color:var(--copper-600);letter-spacing:.1em}
+.situ__n{font:600 18px var(--serif);color:var(--copper-700);letter-spacing:.1em}
 .situ__card p{color:var(--slate);font-size:15.5px}
 .more{margin-top:auto;padding-top:10px;font-weight:700;font-size:14.5px;color:var(--copper-700)}
 
@@ -282,7 +282,7 @@ img{max-width:100%;display:block}
 .hero__photo{aspect-ratio:5/4}
 .fab{bottom:calc(18px + var(--cookie-h,0px))}
 .hero__photo[data-wa]{cursor:pointer}
-.hero__photo[data-wa]:focus-visible{outline:3px solid var(--copper-300);outline-offset:3px}
+.hero__photo[data-wa]:focus-visible{outline:3px solid var(--navy-800);outline-offset:3px}
 .photo__tap{position:absolute;top:12px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:var(--wa);color:#fff;font:700 13px/1 var(--sans);box-shadow:0 6px 16px rgba(0,0,0,.28)}
 .photo__tap .ico{width:16px;height:16px}
 
@@ -376,8 +376,8 @@ body:not([data-tema]) .situ__card{cursor:pointer}
 .maos__cta{margin-top:clamp(22px,3.5vw,32px)}
 .maos__micro{margin-top:14px;font-size:14px;line-height:1.45;color:var(--slate);max-width:520px}
 @media (max-width:960px){.maos__micro--hero{order:4;margin-top:10px}}
-@media (max-width:620px){.maos__cta a{width:100%}.maos__micro{font-size:13px}.maos__micro--hero{margin-top:8px}}
-@media (max-width:400px){.maos__micro--hero{font-size:12.5px;line-height:1.35;margin-top:6px}}
+@media (max-width:620px){.maos__cta a{width:100%}.maos__micro--hero{margin-top:8px}}
+@media (max-width:400px){.maos__micro--hero{line-height:1.35;margin-top:6px}}
 
 /* celulares estreitos e baixos: o aviso e o botão de 2 linhas empurram a foto; compacta só o topo das páginas com o bloco "O que ter em mãos" */
 @media (max-width:400px) and (max-height:720px){
@@ -386,7 +386,7 @@ body:not([data-tema]) .situ__card{cursor:pointer}
   .hero--maos h1{font-size:27px}
   .hero--maos .lead{font-size:14.5px;line-height:1.45;margin:8px 0 12px}
   .hero--maos .hero__cta .btn{min-height:50px;padding:10px 14px;font-size:14.5px}
-  .hero--maos .maos__micro--hero{font-size:12px;margin-top:6px}
+  .hero--maos .maos__micro--hero{margin-top:6px}
   .hero--maos .hero__photo{aspect-ratio:3/1!important;margin-top:10px}
   .hero--maos .hero__photo img{object-position:center 12%}
 }
@@ -394,6 +394,83 @@ body:not([data-tema]) .situ__card{cursor:pointer}
   .hero--maos h1{font-size:25px;line-height:1.06}
   .hero--maos .lead{font-size:14px;line-height:1.4;margin:6px 0 10px}
   .hero--maos .hero__cta .btn{min-height:48px;padding:8px 14px}
-  .hero--maos .maos__micro--hero{font-size:11.5px;line-height:1.3;margin-top:5px}
+  .hero--maos .maos__micro--hero{line-height:1.3;margin-top:5px}
   .hero--maos .hero__photo{aspect-ratio:3.4/1!important;margin-top:8px}
 }
+
+
+/* ==========================================================================
+   Rodada de correções (03/12/2026): toque, fontes, foco, contraste e reserva de espaço no celular
+   ========================================================================== */
+
+/* ---- Link "Pular para o conteúdo" (aparece só com o foco do teclado) ---- */
+.skip{position:absolute;left:12px;top:-100px;z-index:2147483000;padding:12px 18px;border-radius:10px;background:var(--navy-950);color:#fff;font:700 15px/1.2 var(--sans);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.skip:focus,.skip:focus-visible{top:12px;outline:3px solid var(--champagne);outline-offset:2px}
+main:focus{outline:none}
+
+/* ---- Foco visível (teclado e leitores de tela): anel claro em fundo escuro, escuro em fundo claro ---- */
+.section--dark :focus-visible,.cta :focus-visible,.footer :focus-visible,.pillar :focus-visible{outline-color:var(--champagne)}
+.photo__tap:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--navy-950)}
+.faq__list summary:focus-visible{outline-offset:-3px;border-radius:6px}
+.fab:focus-visible{outline:3px solid #fff;outline-offset:-6px;box-shadow:0 0 0 3px var(--navy-950),0 12px 30px rgba(0,0,0,.28)}
+.btn--wa:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--navy-800)}
+
+/* ---- Rótulos e textos de interface >= 14 px, alvos de toque >= 44 px ---- */
+.eyebrow{font-size:14px;letter-spacing:.12em}
+.role{font-size:14px;letter-spacing:.04em}
+.quote cite{font-size:14px}
+.topics p{font-size:14px}
+.topics a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;font-size:14.5px}
+.topics ul,.topics__g ul{gap:8px}
+.footer__legal{font-size:14px}
+.numbers span{font-size:14px}
+.check{font-size:14px}
+.brand{min-height:44px}
+.brand__txt small{font-size:12px}
+.btn--sm{min-height:44px}
+.linkbtn{display:inline-flex;align-items:center;min-height:44px}
+.more{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+.footer a{display:inline-flex;align-items:center;min-height:44px}
+.lead__x{width:44px;height:44px}
+.photo__tap{min-height:44px}
+
+/* ---- Interligação por assunto na página inicial (rótulo [ADV] na prévia) ---- */
+.pillar__links{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin:0 0 20px;font-size:15px;color:#d7dde7}
+.pillar__links a{display:inline-flex;align-items:center;min-height:44px;color:var(--champagne);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.pillar__links a:hover{color:#fff}
+
+/* ---- Marcação de rascunho para as advogadas (só aparece em builds de prévia) ---- */
+.adv{background:#fff3b0;color:#3d2f00;border-radius:4px;padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.adv::before{content:"[ADV]";display:inline-block;margin-right:.45em;padding:1px 5px;border-radius:4px;background:#3d2f00;color:#fff3b0;font:700 11px/1.4 var(--sans);letter-spacing:.04em;vertical-align:.2em;text-transform:none;font-style:normal}
+.adv em,.adv b,.adv i{color:inherit}
+.pend{background:#ffd9d4;color:#5c140d;border-radius:4px;padding:0 4px;font-weight:700}
+
+/* ---- Barra de cookies do Cadê o Lead (o aviso é o da ferramenta; só o estilo muda) ---- */
+/* fonte padrão da ferramenta (14 px), botões de 44 px e link com área de toque de 44 px, sem aumentar a linha */
+[data-leadhub-consent]{font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))!important}
+[data-leadhub-consent] button{min-height:44px!important;font:600 14px system-ui,sans-serif!important;padding:0 16px!important}
+[data-leadhub-consent] a{display:inline-block!important;padding:12px 2px!important;margin:-12px -2px!important;vertical-align:baseline}
+[data-leadhub-consent] :focus-visible{outline:3px solid #fff!important;outline-offset:2px!important}
+
+/* ---- Celular: botão fixo + barra de cookies empilhados, com as alturas reais reservadas ---- */
+:root{--fab-h:0px}
+@media (max-width:620px){
+  :root{--fab-h:56px}
+  [data-leadhub-consent]{flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;font-size:14px!important;line-height:1.4!important}
+  [data-leadhub-consent] div{flex-direction:row!important;gap:8px!important;width:100%!important}
+  [data-leadhub-consent] button{flex:1 1 0!important;min-height:44px!important;font-size:14px!important;padding:0 10px!important}
+  .fab{min-height:calc(var(--fab-h) + var(--fab-safe,0px))}
+  /* o fim da página nunca fica atrás do botão fixo nem da barra de cookies */
+  .footer__legal{padding-bottom:calc(var(--fab-h) + var(--cookie-h,0px) + env(safe-area-inset-bottom,0px) + 28px)}
+  .photo__tap{min-width:44px;min-height:44px;padding:0;justify-content:center}
+  .hero__photo figcaption{font-size:14px}
+  .topics a{min-height:44px}
+}
+html{scroll-padding-bottom:calc(var(--fab-h) + var(--cookie-h,0px) + env(safe-area-inset-bottom,0px) + 18px)}
+/* espaço reservado até a barra de cookies chegar (evita o botão fixo pular); o JS troca pela altura real */
+html.pede-cookies{--cookie-h:66px}
+@media (max-width:620px){html.pede-cookies{--cookie-h:150px}}
+.nav a{display:inline-flex;align-items:center;min-height:44px}
+.photo__tap{font-size:14px}
+@media (max-width:620px){.photo__tap{font-size:0}}
+.brand__txt small{font-size:14px}

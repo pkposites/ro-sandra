@@ -1,0 +1,8 @@
+# Gerado por tools/build.js. Cache longo e "immutable" somente para arquivos com hash no nome.
+# Qualquer arquivo novo nestas pastas precisa ter hash no nome (ver tools/build.js); HTML e arquivos sem hash ficam fora.
+/assets/styles.*.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/lp.*.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

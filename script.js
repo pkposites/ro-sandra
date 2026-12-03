@@ -23,6 +23,8 @@ const TEMAS = {
   obra: {
     servico: "Atraso na entrega de obra / imóvel na planta",
     mensagem: "Olá! Vim pela página de atraso de obra. A data de entrega prevista no contrato era __/__/____. Gostaria de saber como funciona o atendimento.",
+    // [ADV] RASCUNHO (só prévia, sem lacunas): substitui a mensagem acima nos endereços de prévia até as advogadas aprovarem
+    mensagemAdv: "[ADV] Olá! Vim pela página de atraso de obra e gostaria de saber como funciona o atendimento.",
     eyebrow: "Atraso na entrega da obra",
     h1: "A construtora atrasou a obra? <em>Você tem direitos.</em>",
     lead: "Analisamos o seu contrato e as circunstâncias do atraso, da recusa na entrega das chaves ou dos vícios construtivos, e orientamos sobre as medidas cabíveis, inclusive a busca por indenização.",
@@ -42,6 +44,8 @@ const TEMAS = {
   contratos: {
     servico: "Contrato de compra e venda / distrato",
     mensagem: "Olá! Vim pela página de contratos imobiliários. Meu contrato é de ____ (tipo de contrato) e ____ (já foi assinado ou não). A dúvida é sobre a cláusula ____. Gostaria de saber como funciona o atendimento.",
+    // [ADV] RASCUNHO (só prévia, sem lacunas): substitui a mensagem acima nos endereços de prévia até as advogadas aprovarem
+    mensagemAdv: "[ADV] Olá! Vim pela página de contratos imobiliários e gostaria de saber como funciona o atendimento.",
     eyebrow: "Contratos imobiliários",
     h1: "Vai assinar ou precisa desfazer um contrato de imóvel? <em>Fale antes de decidir.</em>",
     lead: "Elaboramos, analisamos e revisamos contratos de compra e venda e de locação, e atuamos em distratos, rescisões e conflitos para prevenir prejuízos e proteger seus direitos.",
@@ -71,6 +75,15 @@ const TEMAS = {
     eyebrow: "Usucapião",
     h1: "Mora há anos no imóvel sem escritura? <em>Veja a usucapião.</em>",
     lead: "A usucapião reconhece a propriedade de quem exerce a posse do imóvel há anos, quando os requisitos legais são atendidos. Analisamos o seu caso e orientamos sobre o procedimento adequado.",
+    cta: "Fale com nossa equipe",
+  },
+  // [ADV] RASCUNHO: página só de prévia (/adjudicacao-compulsoria); o texto da página está em src/paginas.js
+  adjudicacao: {
+    servico: "Adjudicação compulsória",
+    mensagem: "[ADV] Olá! Vim pelo site e gostaria de saber se a adjudicação compulsória se aplica ao meu caso.",
+    eyebrow: "Adjudicação compulsória",
+    h1: "Pagou o imóvel e não consegue a escritura? Veja a adjudicação compulsória.",
+    lead: "[ADV] Rascunho aguardando validação das advogadas.",
     cta: "Fale com nossa equipe",
   },
   gaveta: {
@@ -111,7 +124,7 @@ function enviarCapi(payload) { // não bloqueia: beacon/keepalive, o redireciona
 }
 
 /* ---------- Tema da visita: ?tema=obra | /atraso-de-obra | #obra ---------- */
-const PATH_TEMA = { "atraso-de-obra": "obra", contratos: "contratos", inventario: "inventario", usucapiao: "usucapiao", "contrato-de-gaveta": "gaveta" };
+const PATH_TEMA = { "atraso-de-obra": "obra", contratos: "contratos", inventario: "inventario", usucapiao: "usucapiao", "contrato-de-gaveta": "gaveta", "adjudicacao-compulsoria": "adjudicacao" };
 const PAGINA = location.pathname.replace(/\/index\.html$/, "/") || "/"; // identifica a página nos eventos do funil (ex.: "/usucapiao")
 function temaAtual() {
   const q = new URLSearchParams(location.search).get("tema");
@@ -127,7 +140,7 @@ const TEMA = document.body.dataset.tema || temaAtual();
    Em produção nunca vale (o endereço não passa no teste), até as advogadas validarem a redação e o canal para receber documentos. */
 const EM_PREVIA = /^(localhost|127\.0\.0\.1)$|(^|[.-])adv-roesandra-preview\.netlify\.app$/.test(location.hostname);
 const VARIANTE = !!(EM_PREVIA && TEMAS[TEMA]?.ctaVariante && new URLSearchParams(location.search).get("cta") === "contrato");
-const mensagemPara = (a) => (VARIANTE && a === TEMA && TEMAS[a]?.mensagemVariante) || TEMAS[a]?.mensagem || MENSAGEM_GERAL;
+const mensagemPara = (a) => (VARIANTE && a === TEMA && TEMAS[a]?.mensagemVariante) || (EM_PREVIA && TEMAS[a]?.mensagemAdv) || TEMAS[a]?.mensagem || MENSAGEM_GERAL;
 if (VARIANTE) $$("[data-wa=hero], [data-wa=em-maos]").forEach((el) => { if (el.lastChild) el.lastChild.textContent = " " + TEMAS[TEMA].ctaVariante; });
 (function aplicarTema() {
   // as páginas de tema (/usucapiao etc.) já vêm com o texto no HTML (tools/build.js): não reescrever, evita deslocamento de layout
@@ -350,21 +363,27 @@ $$(".topics a").forEach((a) => a.addEventListener("click", (e) => {
   if (item) { item.classList.add("is-hl"); setTimeout(() => item.classList.remove("is-hl"), 6000); }
 }));
 
-/* ---------- Barra de cookies do Cadê o Lead: mede a altura para o botão fixo de WhatsApp ficar acima dela ---------- */
+/* ---------- Barra de cookies do Cadê o Lead: mede a altura real para o botão fixo e o fim da página ficarem acima dela ---------- */
 (function medirBarraDeCookies() {
   const raiz = document.documentElement;
-  let visto = false, esgotou = false;
+  let visto = false, esgotou = false, ro = null, observada = null;
   const atualizar = () => {
     const b = document.querySelector("[data-leadhub-consent]");
     // enquanto a barra ainda vai chegar (classe "pede-cookies"), mantém o espaço reservado pelo CSS: o botão fixo não pula
     if (!b && raiz.classList.contains("pede-cookies") && !visto && !esgotou) return;
     if (b) visto = true; else raiz.classList.remove("pede-cookies");
-    raiz.style.setProperty("--cookie-h", b ? Math.ceil(b.getBoundingClientRect().height) + "px" : "0px");
-    // área segura do iPhone: o botão fixo só a soma quando é o último elemento do rodapé (a barra de cookies já a inclui)
-    raiz.style.setProperty("--fab-safe", b ? "0px" : "env(safe-area-inset-bottom, 0px)");
+    if (b && ro && observada !== b) { ro.disconnect(); ro.observe(b); observada = b; }
+    // a barra é fixa no rodapé da janela visível; a altura vem da medida real (inclui a área segura do iPhone, que está no padding dela)
+    const h = b && getComputedStyle(b).display !== "none" ? Math.ceil(b.getBoundingClientRect().height) : 0;
+    raiz.style.setProperty("--cookie-h", h + "px");
+    // área segura: o botão fixo só a soma quando é o último elemento do rodapé (a barra de cookies já a inclui)
+    raiz.style.setProperty("--fab-safe", h ? "0px" : "env(safe-area-inset-bottom, 0px)");
   };
+  if (window.ResizeObserver) ro = new ResizeObserver(atualizar);
   new MutationObserver(atualizar).observe(document.body, { childList: true });
   addEventListener("resize", atualizar);
+  addEventListener("orientationchange", atualizar);
+  if (window.visualViewport) visualViewport.addEventListener("resize", atualizar);
   setTimeout(() => { esgotou = true; atualizar(); }, 8000); // se a barra nunca vier (ex.: bloqueador), libera o espaço
   atualizar();
 })();

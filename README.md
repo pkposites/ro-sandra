@@ -18,25 +18,21 @@ LP estática (HTML/CSS/JS), mesmo formato da página da Ludmilla. Foco: levar o 
 Teste local: `python3 -m http.server 8000`
 
 ## Textos por tema (aguardando aprovação das advogadas)
-Os títulos e parágrafos de `/atraso-de-obra`, `/contratos` e `/inventario` ficam em `TEMAS` no `script.js`. A página principal usa só o texto já aprovado.
+Os títulos e parágrafos das LPs ficam em `src/paginas.js` (e `TEMAS` no `script.js` para a mensagem do WhatsApp). A página principal usa só o texto já aprovado.
 
 ## Como editar (build)
 O HTML que vai ao ar é **gerado**. Edite só estes arquivos e rode `node tools/build.js`:
-- `src/index.template.html`: modelo do HTML (não edite `index.html` nem `tema-*.html`, são gerados)
-- `styles.css`: CSS completo (o build gera `assets/styles.min.css` e o CSS crítico embutido no HTML)
-- `script.js`: JS e `TEMAS` (texto do topo de cada página de tema; o build lê daqui)
-- `tools/fallbacks.css`: fontes reserva com `size-adjust` calibrado (evita deslocamento de layout na troca de fonte)
+- `src/index.template.html`: modelo da página inicial (não edite `index.html`, `tema-*.html` nem `404.html`, são gerados)
+- `src/paginas.js`: conteúdo de todas as LPs por assunto (obra, contratos, gaveta, inventário, usucapião, adjudicação), rascunho de privacidade e 404. Texto novo/revisado entra com `A("texto novo", "texto original")` e aparece marcado **[ADV]** na prévia
+- `styles.css` (CSS completo) e `src/lp.css` (extra das LPs, privacidade e 404)
+- `script.js`: JS e `TEMAS` (mensagem do WhatsApp por assunto; `mensagemAdv` só vale em endereço de prévia)
+- `src/fonts/*.woff2` e `tools/fallbacks.css`
 
-Rotas de tema (`_redirects`): `/atraso-de-obra`, `/contratos`, `/inventario`, `/usucapiao`, `/contrato-de-gaveta` (e `/gaveta` redireciona).
-Teste local com as mesmas regras: `node tools/serve.js` (porta 8765).
-Fontes próprias em `assets/fonts` (subconjunto latino, com preload). GTM, Clarity e Cadê o Lead ficam no modelo, sem alteração.
-
-## /usucapiao (LP piloto, Fase 2)
-A `/usucapiao` tem modelo próprio: `src/usucapiao.template.html` + `src/usucapiao.css`, gerada em `tema-usucapiao.html` com `assets/lp-usucapiao.min.css`
-(styles.css + css da LP; só ela carrega esse arquivo, então a home e as outras LPs não mudam). Do modelo da home ela reaproveita, injetados pelo build:
-bloco GTM/Clarity/Cadê o Lead, noscript do GTM, ícones, rodapé, botão fixo e modal (só o título e o subtítulo do modal mudam).
-`TEMAS.usucapiao` em `script.js` continua existindo só para o modal pré-selecionar "Usucapião" e para o caminho antigo `?tema=usucapiao`.
-Textos pendentes de aprovação das advogadas: `docs/usucapiao-textos-para-aprovacao.md`.
+Flags de build: `node tools/build.js` = **prévia** (rascunhos [ADV] visíveis, `/adjudicacao-compulsoria` e `/privacidade`). `ADV_MARCAS=0` tira as marcas [ADV];
+`PREVIA=0` não gera as páginas só de prévia nem os links para elas. Nada disso vai à produção sem novo OK expresso (ver `docs/correcoes-previa-adv.md`).
+Arquivos com hash no nome (`assets/styles.<hash>.css`, `assets/lp.<hash>.css`, `assets/fonts/*.<hash>.woff2`) são os únicos com cache `immutable` (`_headers`, gerado).
+`_redirects` também é gerado. Teste local com as mesmas regras (404 de marca e `_headers`): `node tools/serve.js` (porta 8765).
+GTM, Clarity e Cadê o Lead ficam no modelo da home, sem alteração; as demais páginas recebem o mesmo bloco injetado pelo build.
 
 ## LGPD e contato direto
 O GTM e o Clarity só carregam depois do aceite no aviso de cookies, e o botão de WhatsApp abre a conversa direto, com mensagem pronta
